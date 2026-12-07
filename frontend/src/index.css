@@ -1,0 +1,1900 @@
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+@import "leaflet/dist/leaflet.css";
+
+/* ==========================================================================
+   ระบบออกแบบของ GCS โดรน — ธีมเทาเข้ม (Dark Graphite)
+   ==========================================================================
+
+   หลักที่ยึดในการจัดหน้า
+   --------------------
+   1. ข้อมูลที่ต้องรู้ตลอดเวลา ต้องอยู่ที่เดิมและเห็นเสมอ
+      ความสูง · แบต · โหมด · GPS · ลิงก์ อยู่บนแถบ HUD ที่พับเก็บไม่ได้
+      ของเดิมซ่อนไว้ในแผงที่พับได้ของหน้าสถานะ และหน้าวางแผนไม่มีให้ดูเลย
+      ต้องสลับหน้าไปดู ซึ่งกลางการบินทำไม่ได้
+
+   2. ที่ว่างเกือบทั้งหมดเป็นของแผนที่
+      แถบเมนูย้ายขึ้นไปรวมกับแถบหัว ได้ความกว้างคืนให้แผนที่ 220 px
+
+   3. ทุกหน้าที่มีแผนที่ใช้โครงเดียวกัน (แผนที่ + แผงขวา)
+      เรียนรู้ครั้งเดียวใช้ได้ทุกหน้า  ของเดิมหน้าสถานะเป็นการ์ดลอยสองคอลัมน์
+      หน้าวางแผนเป็นแผงขวา คนละแบบกันทั้งที่ทำงานคล้ายกัน
+
+   4. ปุ่มที่เป็นเป้าหมายของหน้า อยู่ติดขอบล่างของแผงเสมอ
+      ไม่ต้องเลื่อนหาปุ่ม "ส่งขึ้นโดรน" ที่ซ่อนอยู่ท้ายรายการยาว ๆ
+
+   5. สเกลเดียวทั้งระบบ — ระยะฐาน 4 px · ตัวอักษร 6 ระดับ · มุมโค้ง 5 ระดับ
+      ของเดิมใส่ px เอาเองทุกที่ (8/10/12/14/15/16/20/24 ปนกัน) มองรวม ๆ
+      แล้วรู้สึกไม่เรียบ แต่ชี้ไม่ได้ว่าตรงไหนผิด
+
+   6. ไม่มีมุมคมที่ไหนเลย — ทุกกล่องที่มองเห็นได้ต้องมีมุมโค้ง
+      โครงหน้าจึงไม่ใช่ "แถบเต็มจอวางซ้อนกันแล้วคั่นด้วยเส้น 1 px" อีกต่อไป
+      แต่เป็น "การ์ดมุมโค้งลอยอยู่บนพื้นเข้ม" ทั้งแถบหัว · HUD · แผนที่ ·
+      แผงข้าง  วิธีนี้ลบขอบคมได้ที่ต้นเหตุ ไม่ใช่ตามไปใส่รัศมีทีละจุด
+      และได้ผลพลอยได้คือแยกชั้นของหน้าได้ด้วยระยะห่าง ไม่ต้องพึ่งเส้นคั่น
+
+   ทำไมเทาเข้ม ไม่ใช่ขาว และไม่ใช่ดำสนิท
+   -----------------------------------
+   หน้าจอหลักคือแผนที่ภาพถ่ายดาวเทียม ซึ่งเป็นภาพสีธรรมชาติโทนกลาง
+   แผงสีขาวที่ลอยบนนั้นตัดกับภาพแรงเกินไป สายตาถูกดึงไปที่แผงแทนที่จะอยู่
+   กับแผนที่  ส่วนดำสนิทก็ใช้ไม่ได้ เพราะการ์ดลอยทับกันหลายชั้นแล้วแยกชั้น
+   ด้วยความสว่างไม่ได้
+
+   ไล่ชั้นความสว่าง (ยิ่งลอยสูง ยิ่งสว่าง)
+   ------------------------------------
+   #15181c  ช่องกรอก/ร่องจม   #1c1f24  พื้นแอป
+   #24282e  การ์ด/แผง          #2a2f36  กล่องย่อยในการ์ด
+
+   ทำไมสีเน้นต้องมีสองชุด
+   --------------------
+   บนพื้นเข้ม ตัวอักษรสีเน้นต้อง "สว่าง" ถึงจะอ่านออก (น้ำเงิน #6aa5fa)
+   แต่ปุ่มที่ถมสีเน้นทั้งปุ่มแล้วใส่ตัวอักษรขาว ต้องใช้สี "เข้ม" (#2f6fd0)
+   ใช้ตัวเดียวกันทั้งสองงานไม่ได้ — จะมีฝั่งหนึ่งอ่านไม่ออกเสมอ
+
+   คอนทราสต์ที่วัดได้บนพื้นการ์ด #24282e (เกณฑ์ WCAG AA = 4.5:1)
+   ---------------------------------------------------------
+   text-primary   #e6e9ed  12.2:1     accent-primary #6aa5fa  5.9:1
+   text-secondary #a2aab6   6.3:1     accent-green   #4ade80  8.5:1
+   accent-yellow  #fbbf24   8.9:1     accent-red     #f87171  5.4:1
+   ========================================================================== */
+
+:root {
+  /* ---- พื้นผิว ไล่จากจมสุดไปลอยสุด ---- */
+  --bg-sunken: #15181c;
+  --bg-app: #1c1f24;
+  --panel-bg: #24282e;
+  --panel-bg-soft: #2a2f36;
+  --panel-border: #343a42;
+  --panel-border-strong: #464e59;
+
+  /* ---- ตัวอักษร ---- */
+  --text-primary: #e6e9ed;
+  --text-secondary: #a2aab6;
+  --text-muted: #7b8492;
+  /* ตัวอักษรบนปุ่มที่ถมด้วยสีเน้น "ชุดเข้ม" (accent-*-fill) */
+  --text-on-accent: #ffffff;
+  /* ตัวอักษรบนพื้นที่ถมด้วยสีเน้น "ชุดสว่าง" ตรง ๆ (เขียว/เหลือง/ฟ้าสว่าง)
+     ตรงนั้นใช้ตัวอักษรขาวไม่ได้ คอนทราสต์เหลือ ~1.3:1 คือมองไม่เห็น */
+  --text-on-bright: #14181d;
+
+  /* ---- สีเน้น: ชุดสว่าง สำหรับตัวอักษร ไอคอน และเส้นขอบ ---- */
+  --accent-primary: #6aa5fa;
+  --accent-blue: #6aa5fa;
+  --accent-green: #4ade80;
+  --accent-yellow: #fbbf24;
+  --accent-red: #f87171;
+
+  /* ---- สีเน้น: ชุดเข้ม สำหรับถมพื้นปุ่ม (คู่กับตัวอักษรขาว) ---- */
+  --accent-primary-fill: #2f6fd0;
+  --accent-primary-fill-hover: #275fb5;
+  --accent-red-fill: #c53030;
+  --accent-red-fill-hover: #a82626;
+
+  /* ---- สีเน้น: พื้นจาง ๆ สำหรับกล่องแจ้งเตือนและปุ่มสถานะ ----
+     ใช้ rgba ไม่ใช่สีทึบ เพื่อให้ซ้อนบนพื้นชั้นไหนก็กลมกลืนกับชั้นนั้นเอง */
+  --accent-primary-soft: rgba(106, 165, 250, 0.14);
+  --accent-primary-line: rgba(106, 165, 250, 0.42);
+  --accent-green-soft: rgba(74, 222, 128, 0.13);
+  --accent-green-dim: rgba(74, 222, 128, 0.22);
+  --accent-green-line: rgba(74, 222, 128, 0.42);
+  --accent-yellow-soft: rgba(251, 191, 36, 0.13);
+  --accent-yellow-line: rgba(251, 191, 36, 0.42);
+  --accent-red-soft: rgba(248, 113, 113, 0.13);
+  --accent-red-line: rgba(248, 113, 113, 0.42);
+
+  /* ---- การ์ดที่ลอยบนแผนที่ ----
+     โปร่งเล็กน้อยให้เห็นภาพดาวเทียมจาง ๆ ข้างหลัง จะได้รู้ว่าลอยอยู่
+     แต่ยังทึบพอให้ตัวเลขอ่านออกทุกพื้นหลัง */
+  --glass-bg: rgba(32, 36, 42, 0.90);
+  --glass-bg-solid: rgba(36, 40, 46, 0.96);
+
+  /* ---- เงา — บนพื้นเข้มต้องใช้ดำเข้มขึ้น ไม่งั้นมองไม่เห็นเลย ---- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.48);
+  --shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.58);
+
+  /* ---- ระยะ: สเกลฐาน 4 px ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  /* ---- ตัวอักษร ---- */
+  --fs-label: 0.6875rem;   /* 11 — ป้ายกำกับตัวพิมพ์ใหญ่ */
+  --fs-xs: 0.75rem;        /* 12 — ข้อความอธิบาย */
+  --fs-sm: 0.8125rem;      /* 13 — เนื้อความ */
+  --fs-md: 0.9375rem;      /* 15 — หัวข้อย่อย */
+  --fs-lg: 1.125rem;       /* 18 — หัวข้อหน้า */
+  --fs-xl: 1.375rem;       /* 22 — ตัวเลขสำคัญบน HUD */
+
+  /* ---- มุมโค้ง: ห้ามมีมุมคมในระบบนี้ ----
+     ไล่ขั้นละ ~5 px เพื่อให้กล่องที่ซ้อนกันดูเป็นชุดเดียวกัน
+
+     กฎการซ้อน: รัศมีของลูก = รัศมีของพ่อ − ระยะ padding
+     ถ้าลูกใช้รัศมีเท่าพ่อ ส่วนโค้งสองชั้นจะไม่ขนานกัน มองเห็นเป็นรอยบวม
+     ตรงมุม ซึ่งดูแย่กว่ามุมคมตรง ๆ
+
+       xs  ป้ายเล็ก · ชิป · สวอตช์สี
+       sm  ปุ่ม · ช่องกรอก · กล่องย่อยในการ์ด
+       md  การ์ด · แผงพับ · กล่องเตือน · หน้าต่างซ้อมเล็ก
+       lg  การ์ดระดับโครงหน้า (แถบหัว · HUD · แผนที่ · แผงข้าง)
+       xl  แผ่นเลื่อนมือถือ · แถบเมนูลอย · หน้าต่างซ้อนใหญ่
+  */
+  --rad-xs: 6px;
+  --rad-sm: 9px;
+  --rad-md: 13px;
+  --rad-lg: 18px;
+  --rad-xl: 24px;
+  --rad-pill: 999px;
+
+  /* ---- ขนาดโครงหน้า ---- */
+  --topbar-h: 52px;
+  --hud-h: 56px;
+  --panel-w: 376px;
+  --navbar-h: 58px;
+  --sheet-peek: 52px;
+
+  --t-fast: 0.12s;
+  --t-base: 0.2s;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'Prompt', 'Outfit', sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/*
+  ค่าปริยายกันมุมคมหลุดรอด
+
+  ตัวเลือกระดับ element มีน้ำหนักต่ำสุด คลาสของคอมโพเนนต์ทุกตัวจึงเขียนทับได้
+  หน้าที่ของมันคือเป็นตะแกรงชั้นสุดท้าย: ถ้าวันหลังมีใครใส่ปุ่มหรือช่องกรอก
+  ใหม่แล้วลืมกำหนดรัศมี มันจะยังโค้งอยู่ ไม่กลายเป็นสี่เหลี่ยมมุมคมโดด ๆ
+*/
+button, input, select, textarea, [role="button"] { border-radius: var(--rad-xs); }
+
+/*
+  วงโฟกัสตอนกด Tab
+
+  outline ในเบราว์เซอร์ยุคนี้ไล่ตาม border-radius ให้เอง จึงไม่กลายเป็นกรอบ
+  สี่เหลี่ยม — แต่เฉพาะเมื่อตัว element นั้นมีรัศมีจริง ซึ่งบรรทัดข้างบนกันไว้แล้ว
+*/
+:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+
+/* ==========================================================================
+   1. โครงหน้า (App shell)
+   ========================================================================== */
+/*
+  พื้นของแอปเป็นชั้นที่จมที่สุด แล้วให้การ์ดทุกใบลอยอยู่บนนั้น
+
+  ของเดิมเป็นแถบเต็มความกว้างสามแถบวางทับกันแล้วคั่นด้วย border 1 px
+  ซึ่งทำให้ทุกมุมของทุกแถบเป็นมุมคม 90° และแก้ด้วยการใส่ border-radius
+  ไม่ได้ เพราะแถบชนขอบจอทั้งสี่ด้าน
+
+  พอเว้นขอบให้ทั้งกรอบ (padding) แล้วเว้นระหว่างการ์ด (gap) มุมทั้งหมด
+  ก็โค้งได้จริง และเส้นคั่น 1 px ก็ไม่จำเป็นอีก เพราะระยะห่างทำหน้าที่นั้นแล้ว
+*/
+.app-shell {
+  display: grid;
+  grid-template-rows: var(--topbar-h) auto 1fr;
+  gap: var(--sp-2);
+  height: 100dvh;
+  width: 100vw;
+  /*
+    เว้นขอบให้พ้นส่วนที่ระบบจองไว้
+
+    iPhone รุ่นมีรอยบากกับแถบโฮม และ iPad บางรุ่น จะกันพื้นที่ขอบจอไว้
+    ถ้าไม่เว้น เนื้อหาจะไปอยู่ใต้รอยบากหรือใต้แถบโฮม แล้วกดไม่โดน
+    env() คืน 0 บนเครื่องที่ไม่มีของพวกนี้ จึงใส่ไว้ได้ทุกเครื่อง
+  */
+  padding: calc(var(--sp-2) + env(safe-area-inset-top))
+           calc(var(--sp-2) + env(safe-area-inset-right))
+           calc(var(--sp-2) + env(safe-area-inset-bottom))
+           calc(var(--sp-2) + env(safe-area-inset-left));
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+
+/* ---- แถบหัว: แบรนด์ + เมนู + สถานะการเชื่อมต่อ ---- */
+.app-topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 0 var(--sp-4);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-lg);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+/*
+  แบรนด์ในกลุ่มขวา
+
+  ที่ว่างมุมซ้ายบนของ GCS มีค่าที่สุด เพราะเป็นจุดที่สายตาไปถึงก่อน
+  การให้โลโก้นั่งอยู่ตรงนั้นคือใช้ที่ที่ดีที่สุดไปกับสิ่งที่ผู้ใช้ไม่ต้องอ่าน
+  เมนูจึงควรได้ตำแหน่งนั้น แล้วแบรนด์ย้ายมารวมกับปุ่มสถานะเป็นกลุ่มเดียวทางขวา
+
+  ปุ่มสถานะที่อยู่ข้างกันสูง 34 px จึงคุมความสูงของบล็อกนี้ให้ไม่เกินกัน
+  ไม่งั้นสองอย่างจะดูไม่อยู่แถวเดียวกัน
+*/
+.brand {
+  display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+  min-width: 0;
+}
+.brand img {
+  height: 24px; width: auto; object-fit: contain; display: block;
+  /* บิตแมปมีมุมเหลี่ยมของตัวเอง ต้องตัดด้วย ไม่ใช่แค่กล่องที่ครอบมัน */
+  border-radius: var(--rad-xs);
+}
+/* ตัวอักษรชิดขวา ขอบขวาของชื่อจะเรียงตรงกับขอบซ้ายของปุ่ม อ่านเป็นกลุ่มเดียว */
+.brand-text {
+  display: flex; flex-direction: column;
+  align-items: flex-end; text-align: right;
+  line-height: 1.2; min-width: 0;
+}
+.brand-name {
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+.brand-sub {
+  font-size: 0.5625rem; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.7px;
+  white-space: nowrap;
+}
+
+/* เมนูแบบแท็บ — เห็นทุกหน้าพร้อมกัน รู้ว่ามีอะไรให้ไปและกำลังอยู่หน้าไหน */
+.nav-tabs {
+  display: flex; align-items: center; gap: var(--sp-1);
+  background: var(--bg-sunken);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-md);
+  padding: 3px;
+  min-width: 0;
+}
+.nav-tab {
+  display: flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 var(--sp-3);
+  border: 0; border-radius: calc(var(--rad-md) - 3px);
+  background: transparent; color: var(--text-secondary);
+  font: inherit; font-size: var(--fs-xs); font-weight: 600;
+  white-space: nowrap; cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.nav-tab:hover { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+.nav-tab.is-active {
+  background: var(--panel-bg-soft);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--panel-border-strong);
+}
+.nav-tab.is-active svg { color: var(--accent-primary); }
+/* จอกว้างใช้ชื่อเต็ม ชื่อย่อซ่อนไว้ (สลับกันในบล็อกมือถือ) */
+.nav-tab-short { display: none; }
+
+.topbar-right {
+  margin-left: auto; display: flex; align-items: center;
+  gap: var(--sp-3); flex-shrink: 0; min-width: 0;
+}
+
+/* ป้ายสถานะการเชื่อมต่อ กดเพื่อเปิดหน้าต่างเชื่อมต่อ */
+.link-pill {
+  display: flex; align-items: center; gap: var(--sp-2);
+  height: 34px; padding: 0 var(--sp-3);
+  border-radius: var(--rad-pill);
+  border: 1px solid var(--panel-border-strong);
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
+  font-family: inherit; cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.link-pill:hover { background: var(--panel-bg-soft); }
+.link-pill.is-online { border-color: var(--accent-green-line); background: var(--accent-green-soft); color: var(--accent-green); }
+.link-pill.is-offline { border-color: var(--accent-red-line); background: var(--accent-red-soft); color: var(--accent-red); }
+.link-pill .status-text { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.3px; }
+
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: currentColor; flex-shrink: 0;
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(0.9); opacity: 0.75; }
+  50% { transform: scale(1); opacity: 1; }
+}
+
+/* ==========================================================================
+   2. แถบ HUD — ข้อมูลการบินที่เห็นตลอดเวลา
+   ==========================================================================
+   นี่คือส่วนที่ระบบเดิมไม่มี และเป็นช่องว่างที่ใหญ่ที่สุดเมื่อเทียบกับ GCS
+   ระดับมืออาชีพ (Mission Planner / QGroundControl ตรึงแถบนี้ไว้ตลอด)
+
+   เดิมความสูง แบต GPS อยู่ในแผงที่พับได้ของหน้าสถานะ พอไปหน้าวางแผนก็
+   ไม่มีให้ดูเลย ต้องสลับหน้าไปดู ซึ่งกลางการบินทำไม่ได้
+   ========================================================================== */
+.hud {
+  display: flex;
+  align-items: stretch;
+  height: var(--hud-h);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-lg);
+  box-shadow: var(--shadow-sm);
+  /* ตัดเนื้อในตามส่วนโค้ง — ไทล์ใบแรกกับใบสุดท้ายจะไม่โผล่พ้นมุมออกมา */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.hud::-webkit-scrollbar { display: none; }
+
+.hud-item {
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 2px; padding: 0 var(--sp-4);
+  flex-shrink: 0;
+  min-width: 86px;
+  position: relative;
+}
+/*
+  เส้นคั่นที่ไม่ชนขอบการ์ด
+
+  ของเดิมใช้ border-right ซึ่งลากเต็มความสูง  พอ HUD กลายเป็นการ์ดมุมโค้ง
+  เส้นของไทล์ริมจะไปจบตรงส่วนโค้งพอดี มองเห็นเป็นขีดที่ดูเหมือนมุมแตก
+  ใช้ขีดสั้นกลางแถวแทน แล้วทำปลายขีดให้มนด้วย จะได้ไม่มีปลายเหลี่ยมเหลืออยู่
+*/
+.hud-item + .hud-item::before {
+  content: '';
+  position: absolute; left: 0; top: 26%; bottom: 26%;
+  width: 1px; border-radius: var(--rad-pill);
+  background: var(--panel-border);
+}
+
+.hud-label {
+  font-size: 0.625rem; font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.7px;
+  display: flex; align-items: center; gap: 4px;
+  white-space: nowrap;
+}
+.hud-value {
+  font-family: 'Outfit', sans-serif;
+  font-size: var(--fs-md); font-weight: 700;
+  line-height: 1.1; white-space: nowrap;
+  display: flex; align-items: baseline; gap: 3px;
+}
+.hud-unit { font-size: var(--fs-label); font-weight: 400; color: var(--text-secondary); }
+
+/* ตัวเลขที่ต้องอ่านเร็วที่สุดตอนบิน — ความสูงกับแบต */
+.hud-item.is-key .hud-value { font-size: var(--fs-xl); }
+
+.hud-value.is-good { color: var(--accent-green); }
+.hud-value.is-warn { color: var(--accent-yellow); }
+.hud-value.is-bad { color: var(--accent-red); }
+.hud-value.is-info { color: var(--accent-primary); }
+
+/* ดันกลุ่มขวา (ลิงก์/GPS) ไปชิดขอบขวา */
+.hud-spacer { flex: 1 1 auto; min-width: var(--sp-2); border-right: 0; }
+
+/*
+  ไทล์ที่ต้องสะดุดตา
+
+  ของเดิมขีดเส้นใต้หนา 2 px เต็มความกว้าง ซึ่งปลายเส้นเป็นมุมเหลี่ยม
+  และถ้าไทล์นั้นอยู่ริมการ์ด เส้นจะถูกส่วนโค้งตัดครึ่ง  เปลี่ยนเป็นชิปมุมโค้ง
+  ที่มีวงขอบรอบตัว เห็นชัดกว่าเดิมและไม่มีปลายเหลี่ยม
+*/
+.hud-item.is-alert {
+  background: var(--accent-red-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-red-line);
+  border-radius: var(--rad-md);
+}
+.hud-item.is-alert + .hud-item::before,
+.hud-item.is-alert::before { display: none; }
+
+/* แถบความคืบหน้าภารกิจ — โผล่ใต้ HUD เฉพาะตอนมีภารกิจกำลังทำงาน */
+/* แถบความคืบหน้าเป็นรางมนลอยใต้ HUD ไม่ใช่เส้นตรงเต็มความกว้าง */
+.hud-progress {
+  height: 5px; flex-shrink: 0;
+  background: var(--bg-sunken);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-pill);
+  overflow: hidden;
+}
+.hud-progress-fill {
+  height: 100%; background: var(--accent-primary);
+  border-radius: var(--rad-pill);
+  transition: width 0.4s ease;
+}
+
+/* ==========================================================================
+   3. พื้นที่ทำงาน — แผนที่ + แผงข้าง (ใช้ร่วมกันทุกหน้าที่มีแผนที่)
+   ========================================================================== */
+.workspace {
+  display: flex;
+  gap: var(--sp-2);
+  min-height: 0;
+  position: relative;
+}
+
+/*
+  แผนที่เป็นการ์ดใบหนึ่ง ไม่ใช่พื้นหลังที่ไหลชนขอบจอ
+
+  overflow: hidden จำเป็น เพราะไทล์ของ Leaflet เป็น <img> สี่เหลี่ยมเรียงต่อกัน
+  ถ้าไม่ตัด ภาพแผนที่จะยื่นออกไปเต็มมุมทั้งที่กรอบโค้งแล้ว
+*/
+.workspace-map {
+  flex: 1 1 auto;
+  position: relative;
+  min-width: 0;
+  background: var(--bg-sunken);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-lg);
+  overflow: hidden;
+}
+.workspace-map > .leaflet-container {
+  width: 100%; height: 100%;
+  border-radius: var(--rad-lg);
+}
+
+/* ---- แผงข้าง ---- */
+.side-panel {
+  width: var(--panel-w);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-lg);
+  box-shadow: var(--shadow-sm);
+  /* หัวแผงกับท้ายแผงมีพื้นสีต่างจากตัวแผง ต้องถูกตัดตามมุมของการ์ด
+     ไม่งั้นสองมุมบนกับสองมุมล่างจะโผล่เป็นเหลี่ยมทับส่วนโค้ง */
+  overflow: hidden;
+  min-height: 0;
+}
+
+.side-panel-head {
+  display: flex; align-items: center; gap: var(--sp-2);
+  height: 44px; padding: 0 var(--sp-3) 0 var(--sp-4);
+  border-bottom: 1px solid var(--panel-border);
+  background: var(--panel-bg-soft);
+  flex-shrink: 0;
+}
+.side-panel-title {
+  font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.2px;
+  display: flex; align-items: center; gap: var(--sp-2);
+}
+.side-panel-title svg { color: var(--accent-primary); }
+.side-panel-head-right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-1); }
+
+.side-panel-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* เว้นล่างมากกว่าบน เพื่อไม่ให้การ์ดใบสุดท้ายชนขอบปุ่มที่ตรึงไว้ */
+  padding: var(--sp-3) var(--sp-3) var(--sp-4);
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-border-strong) transparent;
+}
+.side-panel-body::-webkit-scrollbar { width: 8px; }
+.side-panel-body::-webkit-scrollbar-thumb {
+  background: var(--panel-border-strong); border-radius: var(--rad-pill);
+}
+.side-panel-body::-webkit-scrollbar-track { background: transparent; }
+
+/*
+ * ท้ายแผงตรึงไว้ — ปุ่มที่ต้องกดจริงต้องกดได้เสมอ
+ *
+ * ของเดิมปุ่ม "ส่งภารกิจขึ้นโดรน" อยู่ในแผงพับได้อันที่ 5 จากบน ต้องเลื่อนลง
+ * ไปหาทุกครั้ง  ปุ่มที่เป็นเป้าหมายของทั้งหน้าไม่ควรต้องหา
+ */
+.side-panel-foot {
+  flex-shrink: 0;
+  padding: var(--sp-3);
+  border-top: 1px solid var(--panel-border);
+  background: var(--panel-bg-soft);
+  display: flex; flex-direction: column; gap: var(--sp-2);
+}
+
+/* ปุ่มเปิดแผงกลับเมื่อพับไปแล้ว (เดสก์ท็อป) */
+.panel-reopen {
+  position: absolute; top: var(--sp-3); right: var(--sp-3); z-index: 900;
+  width: 40px; height: 40px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--rad-md); border: 1px solid var(--panel-border);
+  background: var(--glass-bg-solid); color: var(--text-primary);
+  box-shadow: var(--shadow-lg); cursor: pointer;
+}
+.panel-reopen:hover { background: var(--panel-bg-soft); }
+
+/* ==========================================================================
+   4. ปุ่มและช่องกรอก
+   ========================================================================== */
+.donaus-btn {
+  background-color: var(--panel-bg-soft);
+  color: var(--text-primary);
+  border: 1px solid var(--panel-border-strong);
+  border-radius: var(--rad-sm);
+  min-height: 36px;
+  padding: 0 var(--sp-3);
+  font-family: inherit; font-size: var(--fs-sm); font-weight: 500;
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+}
+.donaus-btn:hover { background-color: var(--panel-border); border-color: var(--text-muted); }
+
+.donaus-btn.primary {
+  background-color: var(--accent-primary-fill);
+  color: var(--text-on-accent);
+  border-color: var(--accent-primary-fill);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
+.donaus-btn.primary:hover {
+  background-color: var(--accent-primary-fill-hover);
+  border-color: var(--accent-primary-fill-hover);
+}
+
+.donaus-btn.danger {
+  background-color: var(--accent-red-fill);
+  color: var(--text-on-accent);
+  border-color: var(--accent-red-fill);
+  font-weight: 600;
+}
+.donaus-btn.danger:hover {
+  background-color: var(--accent-red-fill-hover);
+  border-color: var(--accent-red-fill-hover);
+}
+
+.donaus-btn.danger-soft { background: var(--accent-red-soft); color: var(--accent-red); border-color: var(--accent-red-line); }
+.donaus-btn.danger-soft:hover { background: rgba(248, 113, 113, 0.22); }
+
+.donaus-btn.success { background: var(--accent-green-soft); color: var(--accent-green); border-color: var(--accent-green-line); }
+.donaus-btn.success:hover { background: var(--accent-green-dim); }
+
+.donaus-btn.warn { background: var(--accent-yellow-soft); color: var(--accent-yellow); border-color: var(--accent-yellow-line); }
+.donaus-btn.warn:hover { background: rgba(251, 191, 36, 0.22); }
+
+.donaus-btn.outline { background-color: transparent; border-color: var(--panel-border-strong); color: var(--text-primary); }
+.donaus-btn.outline:hover { background-color: var(--panel-bg-soft); }
+
+.donaus-btn.secondary { background-color: var(--accent-primary-soft); border-color: var(--accent-primary-line); color: var(--accent-primary); }
+.donaus-btn.secondary:hover { background-color: rgba(106, 165, 250, 0.24); }
+
+.donaus-btn.block { width: 100%; }
+.donaus-btn.lg { min-height: 44px; font-size: var(--fs-md); }
+
+.donaus-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.donaus-btn:disabled:hover { background-color: var(--panel-bg-soft); border-color: var(--panel-border-strong); }
+
+.icon-btn {
+  background: none; border: 0; color: var(--text-secondary);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: var(--rad-sm);
+}
+.icon-btn:hover { background: var(--panel-border); color: var(--text-primary); }
+
+.donaus-input {
+  background-color: var(--bg-sunken);
+  border: 1px solid var(--panel-border-strong);
+  color: var(--text-primary);
+  border-radius: var(--rad-sm);
+  min-height: 34px;
+  padding: 6px var(--sp-2);
+  width: 100%; font-family: inherit; font-size: var(--fs-sm);
+  outline: none;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+.donaus-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(106, 165, 250, 0.16);
+}
+.donaus-input:focus-visible { outline: none; }
+
+/*
+  กล่องเลือก (select) ต้องปิด appearance ของระบบ
+
+  ถ้าปล่อยเป็นค่าของระบบ ตัวกล่องจะถูกวาดโดย OS ซึ่งไม่สนใจ border-radius
+  ที่เราตั้งไว้เลย (ชัดที่สุดบน Windows)  พอปิดแล้วลูกศรก็หายไปด้วย
+  จึงต้องวาดลูกศรกลับมาเองเป็น SVG ฝังใน data URI — ไม่ต้องโหลดไฟล์เพิ่ม
+*/
+select.donaus-input {
+  appearance: none; -webkit-appearance: none;
+  padding-right: var(--sp-5);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23a2aab6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--sp-2) center;
+}
+/* รายการตัวเลือกที่กางออกมาเป็นของ OS — สั่งได้แค่สีให้เข้ากับธีม */
+select.donaus-input option { background: var(--panel-bg); color: var(--text-primary); }
+select.donaus-input { cursor: pointer; }
+textarea.donaus-input { line-height: 1.6; padding: var(--sp-2); }
+
+.form-label {
+  display: block;
+  font-size: var(--fs-label); font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.4px;
+  margin-bottom: 5px;
+}
+
+.field-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-top: var(--sp-1);
+}
+
+.field-row { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+
+.check-row {
+  display: flex; align-items: flex-start; gap: var(--sp-2);
+  cursor: pointer; margin-bottom: var(--sp-3);
+  font-size: var(--fs-sm); line-height: 1.5;
+}
+/*
+  ช่องติ๊กวาดเอง
+
+  ช่องติ๊กของระบบปฏิบัติการเป็นสี่เหลี่ยมมุมคมที่ CSS สั่งไม่ได้ (accent-color
+  เปลี่ยนได้แค่สี)  จึงต้องปิด appearance แล้ววาดใหม่ทั้งตัว จะได้มุมโค้งจริง
+  เครื่องหมายถูกวาดด้วย clip-path ไม่ใช้ไอคอนจากไฟล์ภายนอก
+*/
+.check-row input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  margin-top: 2px; flex-shrink: 0;
+  width: 18px; height: 18px;
+  border-radius: var(--rad-xs);
+  border: 1px solid var(--panel-border-strong);
+  background: var(--bg-sunken);
+  cursor: pointer; position: relative;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.check-row input[type="checkbox"]:hover { border-color: var(--text-muted); }
+.check-row input[type="checkbox"]:checked {
+  background: var(--accent-primary-fill);
+  border-color: var(--accent-primary);
+}
+.check-row input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--text-on-accent);
+  clip-path: polygon(
+    22% 50%, 34% 50%, 44% 62%, 68% 30%, 80% 30%, 46% 74%, 38% 74%
+  );
+}
+
+/*
+  แถบเลื่อน (slider) วาดเอง
+
+  รางกับหัวจับของระบบก็เป็นสี่เหลี่ยมมุมคมเหมือนกัน ต้องวาดทั้งสองอย่าง
+  แยกกันสองชุด เพราะ WebKit กับ Firefox ใช้ pseudo-element คนละชื่อ
+*/
+input[type="range"] {
+  appearance: none; -webkit-appearance: none;
+  width: 100%; height: 22px;
+  background: transparent; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: var(--rad-pill);
+  background: var(--bg-sunken);
+  border: 1px solid var(--panel-border);
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none;
+  width: 16px; height: 16px; margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  border: 2px solid var(--panel-bg);
+  box-shadow: var(--shadow-sm);
+}
+input[type="range"]::-moz-range-track {
+  height: 6px; border-radius: var(--rad-pill);
+  background: var(--bg-sunken);
+  border: 1px solid var(--panel-border);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--accent-primary);
+  border: 2px solid var(--panel-bg);
+}
+
+.readout {
+  padding: 7px var(--sp-2); border-radius: var(--rad-sm);
+  background: var(--bg-sunken); border: 1px solid var(--panel-border);
+  font-family: 'Outfit', monospace; color: var(--accent-primary);
+  font-size: var(--fs-sm); font-weight: 600;
+  min-height: 34px; display: flex; align-items: center;
+}
+
+/*
+  ปุ่มกลุ่มเลือกอย่างใดอย่างหนึ่ง
+
+  ของเดิมเป็นปุ่มสี่เหลี่ยมชนกันแล้วคั่นด้วยเส้น 1 px โดยตั้ง border-radius: 0
+  ให้ทุกปุ่ม แล้วอาศัย overflow: hidden ของกรอบช่วยตัดมุมนอกให้  ผลคือมุมใน
+  ทุกมุมยังเป็นเหลี่ยม และปุ่มที่ถูกเลือกจะเป็นบล็อกสี่เหลี่ยมทึบชัด ๆ
+
+  เปลี่ยนเป็นราง (track) มุมโค้ง แล้วปุ่มข้างในเป็นชิปมุมโค้งที่เว้นระยะกัน
+  แบบเดียวกับแท็บในแถบหัว — ตัวที่ถูกเลือกกลายเป็นชิปลอย ซึ่งอ่านง่ายกว่าเดิม
+  และไม่มีมุมเหลี่ยมเหลืออยู่เลย
+*/
+.tool-group {
+  display: flex;
+  gap: 2px;
+  background: var(--bg-sunken);
+  border-radius: var(--rad-md);
+  border: 1px solid var(--panel-border);
+  padding: 3px;
+}
+.tool-group .donaus-btn {
+  flex: 1; border: 0;
+  border-radius: calc(var(--rad-md) - 3px);
+  background: transparent; color: var(--text-secondary);
+  min-height: 32px; padding: 0 var(--sp-1); font-size: var(--fs-xs);
+}
+.tool-group .donaus-btn:hover { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+.tool-group .donaus-btn.active {
+  background: var(--accent-primary); color: var(--text-on-bright); font-weight: 700;
+}
+
+.tool-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-2); margin-bottom: var(--sp-3);
+}
+.tool-grid .donaus-btn { justify-content: flex-start; font-size: var(--fs-xs); }
+.tool-grid .donaus-btn.active {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary); font-weight: 700;
+}
+
+/* ==========================================================================
+   5. การ์ดและกล่องข้อมูล
+   ========================================================================== */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-md);
+  padding: var(--sp-3);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+}
+.glass-card-flex { display: flex; align-items: center; gap: var(--sp-3); }
+
+/* การ์ดในแผงข้าง — ไม่ต้องลอยไม่ต้องเบลอ เพราะอยู่บนพื้นทึบแล้ว */
+.panel-card {
+  background: var(--panel-bg-soft);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-md);
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.panel-card:last-child { margin-bottom: 0; }
+
+/*
+ * แถวไทล์คู่ (เช่น ARM / โหมด, GPS1 / GPS2)
+ *
+ * ต้องมีระยะล่างของตัวเอง ไม่ใช่พึ่ง margin ของไทล์ข้างใน
+ * ไม่งั้นแถวจะติดกับการ์ดถัดไปจนดูอัดกัน (ไทล์ข้างในมีระยะแค่ 8 px
+ * และเมื่ออยู่ใน flex row ระยะนั้นก็ไม่ได้ทำหน้าที่คั่นแถวอยู่ดี)
+ */
+.tile-row {
+  display: flex;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+.tile-row > .panel-card,
+.tile-row > .glass-card { margin-bottom: 0; }
+
+.glass-card.tile, .panel-card.tile {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: var(--sp-1); text-align: center; padding: var(--sp-3) var(--sp-2);
+}
+
+.card-title {
+  font-size: var(--fs-label); font-weight: 700;
+  color: var(--accent-primary);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin-bottom: var(--sp-2);
+  display: flex; align-items: center; gap: var(--sp-1);
+}
+
+.inset-box {
+  background: var(--bg-sunken);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-sm);
+  padding: var(--sp-3);
+}
+.inset-title {
+  font-size: var(--fs-xs); font-weight: 700; color: var(--text-primary);
+  margin-bottom: var(--sp-2); display: flex; align-items: center; gap: 5px;
+}
+
+/* แถวคู่ ป้าย-ค่า ที่ใช้ซ้ำทั้งระบบ */
+.stat-rows {
+  background: var(--bg-sunken);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-sm);
+  padding: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.stat-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: var(--sp-3); font-size: var(--fs-sm); padding: 3px 0;
+}
+.stat-row .lbl { color: var(--text-secondary); flex-shrink: 0; }
+.stat-row .val { font-weight: 600; text-align: right; color: var(--text-primary); }
+.stat-row .val.is-accent { color: var(--accent-primary); }
+
+/*
+  เส้นคั่นปลายมน
+
+  border-top ให้เส้นที่ปลายทั้งสองข้างเป็นมุมตัดตรง และลากชนขอบกล่องพอดี
+  ใช้ pseudo-element สูง 1 px ที่ทำปลายมนได้แทน แล้วเว้นปลายเข้ามาเล็กน้อย
+  จะได้ไม่ไปจบตรงส่วนโค้งของกล่องที่ครอบอยู่
+*/
+.section-divider {
+  position: relative;
+  padding-top: var(--sp-3); margin-top: var(--sp-3);
+}
+.section-divider::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 1px; border-radius: var(--rad-pill);
+  background: var(--panel-border);
+}
+
+.total-row {
+  position: relative;
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-top: var(--sp-2); padding-top: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+.total-row::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 1px; border-radius: var(--rad-pill);
+  background: var(--panel-border);
+}
+.total-value { font-size: var(--fs-md); font-weight: 700; color: var(--accent-primary); }
+
+/* ตัวเลขหลักในการ์ดสถานะ */
+.metric-row { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-3); }
+.metric-label {
+  font-size: 0.625rem; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600;
+  display: flex; align-items: center; gap: 4px; margin-bottom: 2px;
+}
+.metric-value {
+  font-size: var(--fs-md); font-weight: 700; color: var(--text-primary);
+  font-family: 'Outfit', sans-serif; line-height: 1.1;
+  display: flex; align-items: center; gap: 3px;
+}
+.metric-unit { font-size: var(--fs-label); color: var(--text-secondary); font-weight: 400; }
+.metric-sub { font-size: var(--fs-xs); color: var(--text-secondary); margin-top: var(--sp-1); }
+
+.mono-coord {
+  font-family: 'Outfit', monospace;
+  font-size: var(--fs-sm); color: var(--text-primary);
+  line-height: 1.6; letter-spacing: 0.2px;
+}
+
+/* แถบความคืบหน้า */
+.bar-track {
+  height: 7px; background: var(--bg-sunken); border-radius: var(--rad-pill);
+  overflow: hidden; border: 1px solid var(--panel-border);
+}
+.bar-fill { height: 100%; border-radius: var(--rad-pill); transition: width 0.4s ease; }
+.bar-caption {
+  display: flex; justify-content: space-between; gap: var(--sp-2);
+  font-size: var(--fs-xs); color: var(--text-secondary); margin-top: 5px;
+}
+
+/* เข็มทิศเล็ก */
+.compass {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid var(--panel-border-strong); position: relative;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-sunken);
+}
+.compass-n { position: absolute; top: -1px; font-size: 0.5rem; color: var(--text-muted); }
+.compass-needle { transition: transform var(--t-base) ease; font-size: 1.05rem; line-height: 1; color: var(--accent-red); }
+
+/* กล่องแจ้งเตือน — สี่ระดับ ใช้เหมือนกันทั้งระบบ */
+.alert-box {
+  display: flex; align-items: flex-start; gap: var(--sp-2);
+  border-radius: var(--rad-sm); padding: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-xs); line-height: 1.6;
+}
+.alert-box.info { background: var(--accent-primary-soft); border: 1px solid var(--accent-primary-line); color: #bfdbfe; }
+.alert-box.warn { background: var(--accent-yellow-soft); border: 1px solid var(--accent-yellow-line); color: #fde68a; }
+.alert-box.danger { background: var(--accent-red-soft); border: 1px solid var(--accent-red-line); color: #fecaca; }
+.alert-box.ok { background: var(--accent-green-soft); border: 1px solid var(--accent-green-line); color: #bbf7d0; }
+.alert-box svg { flex-shrink: 0; margin-top: 2px; }
+
+.link-health {
+  display: flex; align-items: flex-start; gap: var(--sp-2);
+  background: var(--accent-red-soft); border: 1px solid var(--accent-red);
+  border-radius: var(--rad-sm); padding: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-xs); line-height: 1.6; color: #fecaca;
+}
+
+/* ป้ายเล็กแบบกดได้ */
+.chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 26px; padding: 0 var(--sp-2); border-radius: var(--rad-pill);
+  border: 1px solid var(--accent-primary-line); background: var(--accent-primary-soft);
+  color: var(--accent-primary); font: inherit; font-size: var(--fs-xs); font-weight: 600;
+  cursor: pointer;
+}
+.chip:hover { background: rgba(106, 165, 250, 0.24); }
+
+.status-chip {
+  padding: 2px 7px; border-radius: var(--rad-pill);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: var(--fs-xs); font-weight: 700; white-space: nowrap;
+  color: var(--text-primary);
+}
+
+/* กราฟโปรไฟล์ความสูง */
+.alt-profile {
+  background: var(--bg-sunken);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-sm);
+  padding: var(--sp-2) var(--sp-2) var(--sp-1);
+  margin-bottom: var(--sp-2);
+}
+.alt-profile-axis {
+  display: flex; justify-content: space-between;
+  font-size: 0.625rem; color: var(--text-muted); margin-top: 2px;
+}
+
+/* ==========================================================================
+   6. แผงที่พับเก็บได้ (CollapsibleSection)
+   ========================================================================== */
+.fold {
+  --fold-accent: var(--accent-primary);
+  background: var(--panel-bg-soft);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-md);
+  margin-bottom: var(--sp-2);
+  overflow: hidden;
+  /* อยู่ใน flex column ถ้าไม่ห้ามหด เนื้อในจะถูกบีบจนถูกตัดหาย */
+  flex: 0 0 auto;
+  transition: border-color var(--t-fast);
+}
+.fold.is-open { border-color: var(--panel-border-strong); }
+
+.fold-head {
+  width: 100%;
+  display: flex; align-items: center; gap: var(--sp-2);
+  /* 44px = ขนาดเป้าที่นิ้วกดไม่พลาด */
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  background: none; border: 0;
+  color: var(--text-primary);
+  font: inherit; font-size: var(--fs-sm); font-weight: 600;
+  text-align: left; cursor: pointer;
+}
+.fold-head:hover { background: rgba(255, 255, 255, 0.04); }
+
+.fold-icon { display: flex; flex-shrink: 0; color: var(--fold-accent); }
+.fold-title { flex-shrink: 0; }
+
+.fold-summary {
+  flex: 1; min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; text-align: right;
+  font-size: var(--fs-xs); font-weight: 400; color: var(--text-secondary);
+}
+.fold-badge {
+  flex-shrink: 0; margin-left: auto;
+  font-size: 0.625rem; font-weight: 700; line-height: 1;
+  padding: 3px 7px; border-radius: var(--rad-pill);
+  background: var(--accent-red-soft); color: var(--accent-red);
+  border: 1px solid var(--accent-red-line);
+}
+.fold-summary ~ .fold-badge { margin-left: 0; }
+
+.fold-chevron {
+  flex-shrink: 0; margin-left: auto;
+  color: var(--text-muted); transition: transform var(--t-base) ease;
+}
+.fold-summary ~ .fold-chevron,
+.fold-badge ~ .fold-chevron { margin-left: 0; }
+.fold.is-open .fold-chevron { transform: rotate(180deg); }
+
+.fold-body {
+  position: relative;
+  padding: var(--sp-1) var(--sp-3) var(--sp-3);
+}
+/* เว้นปลายเส้นเข้ามาเท่าระยะขอบใน เส้นจะไม่วิ่งไปจบที่ส่วนโค้งของการ์ด */
+.fold-body::before {
+  content: '';
+  position: absolute; top: 0; left: var(--sp-3); right: var(--sp-3);
+  height: 1px; border-radius: var(--rad-pill);
+  background: var(--panel-border);
+}
+
+/* ป้ายลำดับขั้นของงาน — บอกว่าต้องทำอะไรก่อนหลัง */
+.step-label {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-primary-soft);
+  border: 1px solid var(--accent-primary-line);
+  color: var(--accent-primary);
+  font-size: 0.625rem; font-weight: 700;
+}
+
+.panel-group-label {
+  font-size: var(--fs-label); font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.8px;
+  /* ห่างจากกลุ่มก่อนหน้า (24) มากกว่าห่างจากการ์ดที่มันกำกับ (8)
+     ตามกฎความใกล้ชิด — ของที่เกี่ยวกันต้องอยู่ใกล้กันกว่าของที่ไม่เกี่ยว */
+  margin: var(--sp-5) 0 var(--sp-2);
+  padding-left: 2px;
+}
+.panel-group-label:first-child { margin-top: 0; }
+
+/* ==========================================================================
+   7. แถบเครื่องมือแผนที่ + ของที่ลอยบนแผนที่
+   ========================================================================== */
+/*
+  กรอบของแถบเครื่องมือ
+
+  ต้องกำหนดทั้ง left และ right เพื่อให้กล่องนี้มี "ความกว้างที่แน่นอน"
+  ---------------------------------------------------------------
+  ของเดิมกำหนดแค่ top/left  กล่องที่ position: absolute แล้วไม่บอกความกว้าง
+  จะหดตามเนื้อใน (shrink-to-fit) ซึ่งแปลว่า max-width: 100% ของลูกไปอ้างอิง
+  กับความกว้างที่ตัวมันเองเป็นคนกำหนด — วนกันเอง  เบราว์เซอร์แก้ให้ด้วยการ
+  ใช้ "ที่ว่างที่เหลือ" แทน แต่ผลคือสูตร calc(100% - ระยะขอบ) หักระยะขอบซ้ำ
+  สองรอบ แถบจึงแคบกว่าที่ควรโดยไม่มีอะไรบอก
+
+  ไม่ต้องเว้นที่ให้ปุ่มเปิดแผงกลับ (.panel-reopen) ที่ลอยอยู่มุมขวาบน
+  เพราะปุ่มนั้นโผล่เฉพาะตอน "พับแผงแล้ว" ซึ่งเป็นตอนที่แผนที่กว้างเต็มจอ
+  แถบจึงไปไม่ถึงมันอยู่แล้ว  กลับกัน ถ้าเว้นที่ไว้ตลอดจะไปกินความกว้าง
+  ตอนที่แผงเปิดอยู่ — ซึ่งเป็นตอนที่ที่ว่างน้อยที่สุดพอดี
+*/
+.maptool {
+  position: absolute; z-index: 800;
+  top: var(--sp-3);
+  left: var(--sp-3);
+  right: var(--sp-3);
+  display: flex; flex-direction: column; gap: var(--sp-2); align-items: flex-start;
+  /* กันกล่องเปล่ากินคลิกที่ควรตกถึงแผนที่ */
+  pointer-events: none;
+}
+.maptool > * { pointer-events: auto; }
+
+/*
+  แถบเครื่องมือเป็นบรรทัดเดียวเสมอ
+
+  ของเดิมตั้ง flex-wrap: wrap แล้วจำกัดความกว้างไว้ 460 px พอมีเครื่องมือ
+  ครบแปดอัน มันจึงตัดลงสองบรรทัด กลายเป็นบล็อกสี่เหลี่ยมก้อนใหญ่บังแผนที่
+  ตรงมุมที่กำลังวาดพอดี
+
+  เปลี่ยนเป็นห้ามตัดบรรทัด แล้วถ้าจอแคบจนไม่พอ ให้เลื่อนแถบไปข้าง ๆ แทน
+  (ซ่อนแถบเลื่อนไว้ เพราะมันจะบังปุ่มแถวล่างสุด)
+
+  ไม่ตั้งเพดานเป็นตัวเลขตายตัว
+  ------------------------
+  เคยตั้งไว้ 780 px จากการ "ประมาณ" ความกว้างของตัวอักษรไทย ซึ่งประมาณต่ำไป
+  ปุ่มสุดท้ายเลยโดนตัดท้ายหายไปครึ่งคำ  ความกว้างจริงขึ้นกับฟอนต์ที่โหลดได้
+  ภาษาที่แสดง และขนาดตัวอักษรของระบบ — เดาไม่ได้
+
+  ใช้ max-width: 100% แทน แปลว่า "กว้างได้เท่าที่แผนที่มีให้" แล้วปล่อยให้
+  แถบหดตามเนื้อในเอง (align-items: flex-start ของกล่องแม่ทำให้มันไม่ยืดเต็ม)
+*/
+.maptool-bar {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none; -ms-overflow-style: none;
+  padding: 3px; border-radius: var(--rad-md);
+  border: 1px solid var(--panel-border);
+  background: var(--glass-bg-solid);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-lg);
+}
+
+/*
+  ขนาดของปุ่มในแถบเครื่องมือ
+
+  แถบนี้ลอยทับแผนที่ซึ่งเป็นเนื้อหาหลักของหน้า ยิ่งเล็กยิ่งดีเท่าที่ยังกดแม่น
+  ตอนนี้มี 8 เครื่องมือ + ปุ่มพับ ถ้าปุ่มสูง 36 px แถบจะกินพื้นที่มุมบนซ้าย
+  เป็นบล็อกใหญ่จนบังพื้นที่ที่กำลังวาดอยู่
+
+  28 px บนจอคอมยังกดแม่นด้วยเมาส์สบาย (เกณฑ์ WCAG 2.2 AA คือ 24 px)
+  ส่วนบนมือถือขยับขึ้นเป็น 34 px เพราะนิ้วต้องการเป้าใหญ่กว่าเมาส์
+*/
+.maptool-bar::-webkit-scrollbar { display: none; }
+
+.maptool-btn, .maptool-toggle {
+  display: inline-flex; align-items: center; gap: 4px;
+  /* ห้ามหด ไม่งั้นพอแถบแคบ ตัวอักษรจะถูกบีบจนอ่านไม่ออกแทนที่จะเลื่อนได้ */
+  flex-shrink: 0;
+  min-height: 28px; padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--rad-md) - 3px);
+  background: none; color: var(--text-secondary);
+  font: inherit; font-size: var(--fs-label); font-weight: 600;
+  white-space: nowrap; cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.maptool-btn:hover, .maptool-toggle:hover { background: rgba(255, 255, 255, 0.08); color: var(--text-primary); }
+.maptool-btn.is-on {
+  background: var(--accent-primary); border-color: var(--accent-primary); color: var(--text-on-bright);
+}
+
+/*
+  ปุ่มพับ/กางของแถบเครื่องมือ
+
+  ของเดิมโค้งแค่สองมุมซ้าย (7px 0 0 7px) แล้วขีดเส้นคั่นด้านขวา เพื่อให้ดู
+  ติดกับปุ่มถัดไป  ผลคือมุมขวาสองมุมเป็นเหลี่ยม  เปลี่ยนเป็นชิปโค้งครบสี่มุม
+  แล้วคั่นด้วยระยะห่างแทนเส้น
+*/
+.maptool-toggle {
+  color: var(--text-primary);
+  border-radius: calc(var(--rad-md) - 3px);
+  margin-right: 3px;
+}
+.maptool-chevron { transition: transform var(--t-base) ease; }
+.maptool-chevron.is-open { transform: rotate(180deg); }
+
+.maptool-pop {
+  max-width: min(300px, calc(100vw - 2 * var(--sp-3)));
+  padding: var(--sp-2); border-radius: var(--rad-md);
+  border: 1px solid var(--panel-border);
+  background: var(--glass-bg-solid);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-lg);
+}
+.maptool-pop-title { font-size: var(--fs-xs); font-weight: 700; margin-bottom: var(--sp-1); }
+.maptool-pop-hint { font-size: 0.625rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: var(--sp-1); }
+.maptool-pop-row { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+
+.maptool-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 28px; padding: 0 7px;
+  border: 1px solid var(--panel-border-strong); border-radius: var(--rad-sm);
+  background: var(--panel-bg-soft); color: var(--text-secondary);
+  font: inherit; font-size: var(--fs-label); font-weight: 600; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.maptool-chip:hover { background: var(--panel-border); color: var(--text-primary); }
+.maptool-chip.is-on {
+  background: var(--accent-primary-soft); border-color: var(--accent-primary); color: var(--accent-primary);
+}
+.maptool-chip.is-danger {
+  background: var(--accent-red-soft); border-color: var(--accent-red); color: var(--accent-red);
+}
+
+/* แถบพิกัดเมาส์ — อยู่มุมล่างซ้าย ไม่แย่งที่กับแถบเครื่องมือมุมบนซ้าย */
+.coord-bar {
+  position: absolute; bottom: var(--sp-3); left: var(--sp-3); z-index: 800;
+  display: flex; align-items: center; gap: var(--sp-2);
+  background: var(--glass-bg-solid);
+  backdrop-filter: blur(6px);
+  border-radius: var(--rad-pill); padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--shadow-md);
+  max-width: calc(100% - 2 * var(--sp-3));
+}
+.coord-text {
+  font-size: var(--fs-xs); font-family: 'Outfit', monospace;
+  color: var(--text-secondary); white-space: nowrap;
+}
+.coord-warp {
+  display: flex; align-items: center; gap: var(--sp-1);
+  border-left: 1px solid var(--panel-border); padding-left: var(--sp-2);
+}
+.coord-input {
+  width: 74px; padding: 3px 6px; border-radius: var(--rad-sm);
+  border: 1px solid var(--panel-border-strong); background: var(--bg-sunken);
+  color: var(--text-primary); font-size: var(--fs-xs); font-family: inherit; outline: none;
+}
+.coord-input:focus { border-color: var(--accent-primary); }
+.coord-go {
+  background: transparent; border: 0; cursor: pointer;
+  color: var(--accent-primary); display: flex; padding: 3px;
+  border-radius: var(--rad-xs);
+}
+.coord-go:hover { background: var(--accent-primary-soft); }
+
+/* ปุ่มกลับไปที่ตำแหน่งโดรน */
+.locate-btn-wrapper { position: absolute; bottom: var(--sp-5); right: var(--sp-3); z-index: 800; }
+.locate-btn {
+  width: 44px; height: 44px; padding: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: var(--shadow-lg) !important;
+  background: var(--glass-bg-solid) !important;
+}
+.locate-icon { width: 22px; height: 22px; }
+
+/* ==========================================================================
+   8. แผนที่ (Leaflet)
+   ========================================================================== */
+.leaflet-container {
+  background: var(--bg-sunken); font-family: inherit;
+  border-radius: var(--rad-lg);
+}
+.leaflet-control-zoom {
+  border: 1px solid var(--panel-border) !important;
+  border-radius: var(--rad-md) !important; overflow: hidden;
+  box-shadow: var(--shadow-md) !important;
+}
+/* ปุ่มซูมตัวบน/ตัวล่างต้องโค้งตามกรอบ ไม่ใช่พึ่ง overflow ของกรอบอย่างเดียว
+   เพราะ Leaflet ใส่ background ให้ตอน :hover ซึ่งวาดทับขอบกรอบได้ */
+.leaflet-control-zoom a:first-child {
+  border-radius: calc(var(--rad-md) - 1px) calc(var(--rad-md) - 1px) 0 0 !important;
+}
+.leaflet-control-zoom a:last-child {
+  border-radius: 0 0 calc(var(--rad-md) - 1px) calc(var(--rad-md) - 1px) !important;
+  border-bottom: 0 !important;
+}
+.leaflet-control-zoom a {
+  background-color: var(--glass-bg-solid) !important;
+  color: var(--text-primary) !important;
+  border-bottom: 1px solid var(--panel-border) !important;
+}
+.leaflet-control-zoom a:hover { background-color: var(--panel-bg-soft) !important; }
+
+/*
+ * Popup / Tooltip ต้องทับพื้นหลังด้วย ไม่ใช่ทับแค่สีตัวอักษร
+ *
+ * leaflet.css กำหนดพื้น popup เป็นสีขาวตายตัว ถ้าเปลี่ยนแต่สีตัวอักษรให้เป็น
+ * สีอ่อนตามธีม จะได้ตัวอักษรอ่อนบนพื้นขาว = มองไม่เห็นเลย
+ * ส่วนหางลูกศรกับปุ่มปิดเป็นคนละ element ต้องทับแยกทุกตัว
+ */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--glass-bg-solid) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow-lg);
+}
+.leaflet-popup-content-wrapper { border-radius: var(--rad-md) !important; border: 1px solid var(--panel-border); }
+.leaflet-popup-content { font-size: var(--fs-sm); line-height: 1.6; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--text-secondary); }
+.leaflet-container a.leaflet-popup-close-button:hover { color: var(--text-primary); background: transparent; }
+
+/* ป้ายลอยบนแผนที่ — ของเดิมไม่มีรัศมีเลย เป็นสี่เหลี่ยมมุมคมทุกอัน */
+.leaflet-tooltip {
+  background: var(--glass-bg-solid);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-sm);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+}
+.leaflet-tooltip-top:before { border-top-color: var(--panel-border); }
+.leaflet-tooltip-bottom:before { border-bottom-color: var(--panel-border); }
+.leaflet-tooltip-left:before { border-left-color: var(--panel-border); }
+.leaflet-tooltip-right:before { border-right-color: var(--panel-border); }
+
+/*
+  ป้ายเครดิตแผนที่ — พื้นขาวทึบของ Leaflet เป็นจุดสว่างโดดมุมจอ
+
+  Leaflet วางมันชนมุมล่างขวาพอดี ซึ่งตอนนี้กรอบแผนที่โค้งแล้ว ป้ายสี่เหลี่ยม
+  จะถูกส่วนโค้งเฉือนมุมหายไปครึ่งหนึ่ง  ต้องดึงเข้ามาให้ห่างมุมแล้วทำให้โค้งเอง
+*/
+.leaflet-control-attribution {
+  background: rgba(20, 23, 28, 0.72) !important;
+  color: var(--text-muted) !important;
+  text-shadow: none !important;
+  font-size: 0.625rem !important;
+  border-radius: var(--rad-sm) !important;
+  margin: 0 var(--sp-2) var(--sp-2) 0 !important;
+  padding: 2px var(--sp-2) !important;
+}
+.leaflet-control-attribution a { color: var(--accent-primary) !important; }
+
+.arrow-icon {
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none; margin-left: -5px; margin-top: -10px;
+}
+
+/* ==========================================================================
+   9. หน้าต่างซ้อน (Modal / Overlay)
+   ========================================================================== */
+.loading-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(18, 20, 24, 0.86);
+  backdrop-filter: blur(6px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: var(--text-primary); text-align: center; padding: var(--sp-5);
+}
+
+.connection-modal-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; padding: var(--sp-4);
+}
+.connection-modal {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-lg);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow-xl);
+  color: var(--text-primary);
+  display: flex; flex-direction: column; align-items: center;
+}
+
+.modal-overlay { -webkit-overflow-scrolling: touch; }
+.modal-content {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-lg);
+  padding: var(--sp-4);
+  width: 90%; max-width: 420px;
+  box-shadow: var(--shadow-xl);
+}
+
+.spinner {
+  width: 46px; height: 46px;
+  border: 4px solid var(--panel-border);
+  border-top-color: var(--accent-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: var(--sp-4);
+}
+@keyframes spin { 100% { transform: rotate(360deg); } }
+.spin { animation: spin 1s linear infinite; }
+.spin-slow { animation: spin 2.5s linear infinite; }
+
+/* ==========================================================================
+   10. หน้าที่ไม่มีแผนที่ (ตั้งค่า / RTK)
+   ========================================================================== */
+.page-scroll { overflow-y: auto; min-height: 0; padding: var(--sp-4); }
+.main-content { min-height: 0; }
+
+.settings-page { display: flex; flex-direction: column; min-height: 0; }
+.settings-container {
+  display: flex; overflow: hidden;
+  width: 100%; max-width: 1240px; margin: 0 auto; min-height: 0; flex: 1;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-lg);
+  box-shadow: var(--shadow-md);
+}
+.settings-sidebar {
+  width: 236px; flex-shrink: 0;
+  background: var(--panel-bg-soft);
+  border-right: 1px solid var(--panel-border);
+  display: flex; flex-direction: column; padding: var(--sp-3) 0; overflow-y: auto;
+}
+.settings-sidebar .sidebar-title {
+  padding: 0 var(--sp-4); margin-bottom: var(--sp-3);
+  color: var(--text-muted); font-size: var(--fs-label); font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.8px;
+}
+.settings-content { flex: 1; padding: var(--sp-5); overflow-y: auto; min-width: 0; }
+
+.settings-tab-btn {
+  display: flex; align-items: center; gap: var(--sp-2);
+  margin: 2px var(--sp-2); padding: var(--sp-2) var(--sp-3);
+  min-height: 40px;
+  border-radius: var(--rad-sm); background: transparent;
+  color: var(--text-secondary); border: 0;
+  cursor: pointer; font-family: inherit; font-size: var(--fs-sm); font-weight: 500;
+  transition: background var(--t-fast), color var(--t-fast); text-align: left;
+}
+.settings-tab-btn:hover { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+.settings-tab-btn.active {
+  background: var(--accent-primary-soft); color: var(--accent-primary); font-weight: 600;
+}
+
+.settings-h2 {
+  margin-bottom: var(--sp-4); display: flex; align-items: center; gap: var(--sp-2);
+  font-size: var(--fs-lg); font-weight: 600;
+}
+
+.settings-box {
+  background: var(--panel-bg-soft);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-md);
+  padding: var(--sp-4);
+}
+.settings-box h4 {
+  margin-bottom: var(--sp-3); color: var(--text-primary);
+  font-size: var(--fs-md); font-weight: 600;
+}
+
+.console-box {
+  flex: 1; background: var(--bg-sunken);
+  border: 1px solid var(--panel-border); border-radius: var(--rad-md);
+  padding: var(--sp-3); font-family: 'Outfit', monospace; font-size: var(--fs-sm);
+  color: #c8cfd9; overflow-y: auto; line-height: 1.7;
+}
+
+/* ---- แท็บดีบัก MAVLink ดิบ ----
+   ล็อกดิบต้องอ่านเป็น "คอลัมน์" ให้ได้ เวลา/ชนิด/ฟิลด์ของแต่ละบรรทัดจึงต้อง
+   ตรงกันทุกบรรทัด  ฟอนต์ 'Outfit' ที่ใช้ทั่วระบบไม่ใช่ความกว้างคงที่จริง
+   (ตัวเลขตรงแต่ตัวอักษรไม่ตรง) ตรงนี้จึงขอฟอนต์ monospace จริงของเครื่อง */
+.raw-console {
+  font-family: 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace;
+  font-size: var(--fs-xs); line-height: 1.55;
+  min-height: 220px; max-height: 46vh;
+  /* บรรทัดดิบยาวกว่าจอเสมอ ตัดบรรทัดจะทำให้คอลัมน์เพี้ยนทั้งก้อน
+     เลื่อนแนวนอนอ่านง่ายกว่า — แต่บนมือถือต้องเลื่อนในกล่องนี้เท่านั้น
+     ไม่ให้ลากทั้งหน้าไปด้วย */
+  white-space: pre; overflow: auto; overscroll-behavior: contain;
+}
+.raw-line { padding-right: var(--sp-3); }
+
+.raw-toolbar {
+  display: flex; flex-wrap: wrap; gap: var(--sp-2);
+  align-items: center; margin-bottom: var(--sp-2);
+}
+.raw-toolbar .donaus-btn { padding: 6px 12px; }
+
+.raw-rates-head {
+  display: flex; flex-wrap: wrap; gap: var(--sp-2);
+  align-items: center; justify-content: space-between;
+}
+.raw-rates {
+  display: flex; flex-wrap: wrap; gap: var(--sp-2);
+  max-height: 148px; overflow-y: auto; overscroll-behavior: contain;
+}
+.raw-rate-chip {
+  display: inline-flex; align-items: baseline; gap: var(--sp-2);
+  background: var(--bg-sunken); border: 1px solid var(--panel-border);
+  border-radius: var(--rad-pill); padding: 4px 11px;
+  color: var(--text-primary); font-size: var(--fs-label);
+  cursor: pointer; transition: border-color var(--t-fast), opacity var(--t-fast);
+}
+.raw-rate-chip:hover { border-color: var(--accent-primary); }
+/* ชนิดที่ปิดเก็บไว้ต้องดูออกทันทีว่า "ยังมาอยู่แต่ไม่ได้บันทึก"
+   จึงจางลงแต่ไม่หายไป และขีดฆ่าชื่อเพื่อไม่ต้องอาศัยแค่ความจาง */
+.raw-rate-chip.muted { opacity: 0.45; }
+.raw-rate-chip.muted .t { text-decoration: line-through; }
+.raw-rate-chip .t { font-weight: 600; font-family: 'Cascadia Mono', Consolas, monospace; }
+.raw-rate-chip .n { color: var(--accent-blue); }
+.raw-rate-chip .c { color: var(--text-secondary); }
+
+.mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--sp-2); }
+.mode-btn {
+  flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: var(--sp-2) var(--sp-3); text-align: left; min-height: 52px;
+}
+.mode-name { font-weight: 700; font-size: var(--fs-sm); }
+.mode-hint {
+  font-size: 0.625rem; color: var(--text-secondary); font-weight: 400;
+  white-space: normal; line-height: 1.4;
+}
+
+.relay-row {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3);
+  background: var(--bg-sunken); border: 1px solid var(--panel-border);
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--rad-sm); margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm); flex-wrap: wrap;
+}
+
+.param-row {
+  display: flex; align-items: center; gap: var(--sp-3);
+  background: var(--panel-bg-soft); border: 1px solid var(--panel-border);
+  padding: var(--sp-3); border-radius: var(--rad-sm);
+}
+.param-value {
+  width: 120px; flex-shrink: 0; text-align: right;
+  font-family: 'Outfit', monospace; font-size: var(--fs-xs);
+}
+
+.donaus-panel {
+  background: var(--panel-bg-soft);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--rad-md);
+}
+.form-group { display: flex; flex-direction: column; }
+
+/* รายการแผนบินอ้างอิง */
+.guide-list {
+  display: flex; flex-direction: column; gap: var(--sp-1);
+  max-height: 170px; overflow-y: auto;
+  background: var(--bg-sunken); padding: var(--sp-2); border-radius: var(--rad-sm);
+  border: 1px solid var(--panel-border);
+}
+.guide-item {
+  display: flex; align-items: center; gap: var(--sp-2); cursor: pointer;
+  color: var(--text-secondary); font-size: var(--fs-sm);
+  padding: var(--sp-1); border-radius: var(--rad-sm); min-height: 32px;
+}
+.guide-item:hover { background: var(--panel-border); }
+.guide-item.is-on { color: var(--accent-primary); font-weight: 600; }
+.guide-item input { accent-color: var(--accent-primary); }
+
+/* --------------------------------------------------------------------------
+   รายการจุดส่งของ
+   --------------------------------------------------------------------------
+   ลิสต์นี้ต่างจาก .guide-list ตรงที่แต่ละแถวกางออกมาแก้ค่าได้ในที่ จึงไม่
+   จำกัดความสูงแบบตายตัว — ถ้าจำกัดไว้ ฟอร์มที่กางออกมาจะอยู่ในกล่องเลื่อน
+   ซ้อนกล่องเลื่อน ซึ่งบนมือถือแปลว่าเลื่อนไปไหนไม่ได้เลย
+   -------------------------------------------------------------------------- */
+.stop-list {
+  display: flex; flex-direction: column; gap: var(--sp-1);
+  background: var(--bg-sunken); padding: var(--sp-2); border-radius: var(--rad-sm);
+  border: 1px solid var(--panel-border);
+}
+.stop-item {
+  border-radius: var(--rad-sm);
+  border: 1px solid transparent;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.stop-item.is-open {
+  border-color: var(--accent-primary-line);
+  background: var(--accent-primary-soft);
+}
+/* จุดที่ส่งแล้วยังอยู่ในลิสต์ แต่จางลงให้เห็นชัดว่าไม่อยู่ในภารกิจรอบนี้ */
+.stop-item.is-done { opacity: 0.55; }
+
+.stop-row { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1); }
+
+/* เลขลำดับกดได้ = ปุ่มติ๊กว่าส่งแล้ว  เป้ากด 26px อยู่ในเกณฑ์ที่นิ้วกดติด
+   เมื่อรวมกับ padding ของแถว และไม่ทำให้แถวสูงจนเห็นได้น้อยจุด */
+.stop-num {
+  flex-shrink: 0;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent-primary-fill); color: var(--text-on-accent);
+  border: 1px solid var(--accent-primary-line);
+  font-size: var(--fs-label); font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; padding: 0;
+}
+.stop-num:hover { background: var(--accent-green); color: var(--text-on-bright); }
+.stop-item.is-done .stop-num {
+  background: var(--panel-border-strong); color: var(--text-secondary);
+}
+
+.stop-name {
+  flex: 1; min-width: 0; text-align: left;
+  background: none; border: 0; cursor: pointer; padding: 0;
+  border-radius: var(--rad-xs);
+  display: flex; flex-direction: column; gap: 1px;
+}
+.stop-label {
+  color: var(--text-primary); font-size: var(--fs-sm); font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.stop-item.is-done .stop-label { text-decoration: line-through; }
+.stop-meta { color: var(--text-muted); font-size: var(--fs-label); }
+
+.stop-actions { display: flex; gap: 2px; flex-shrink: 0; }
+.icon-btn.sm { width: 24px; height: 24px; }
+.icon-btn.danger:hover { background: var(--accent-red-soft); color: var(--accent-red); }
+.icon-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.icon-btn:disabled:hover { background: none; }
+
+.stop-edit {
+  display: flex; flex-direction: column; gap: var(--sp-2);
+  padding: var(--sp-2); border-top: 1px solid var(--panel-border);
+  margin-top: var(--sp-1);
+}
+.stop-field { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.stop-field > span {
+  color: var(--text-secondary); font-size: var(--fs-label); font-weight: 600;
+}
+
+.hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ==========================================================================
+   11. จอเล็ก / มือถือ
+   ==========================================================================
+   หลัก
+     · เมนูย้ายลงล่าง — นิ้วโป้งเอื้อมถึง (แถบบนเอื้อมไม่ถึงบนจอสูง)
+     · HUD ยังอยู่บนสุดและเลื่อนข้างได้ ข้อมูลการบินต้องไม่หายบนมือถือ
+     · แผงเครื่องมือกลายเป็นแผ่นเลื่อนขึ้นจากล่าง มีสามระดับ
+       พับ (เห็นแค่หัว) · ครึ่งจอ · เต็มจอ
+     · ไม่ใช้ transform: scale ย่อทั้งแผงเหมือนเดิม เพราะทำให้ตัวอักษรเบลอ
+       และย่อเป้ากดจนกดไม่โดน (ของเดิมย่อ 0.68 เหลือเป้าจริงไม่ถึง 30 px)
+   ========================================================================== */
+@media (max-width: 900px) {
+  :root {
+    --topbar-h: 48px;
+    --hud-h: 50px;
+    --panel-w: 100%;
+    /*
+      ที่ว่างที่แถบเมนูลอยกินไปจากขอบล่างของพื้นที่ทำงาน
+      = ความสูงแถบ + ช่องไฟที่เว้นไว้ระหว่างแถบกับของที่อยู่เหนือมัน
+      (ช่องไฟใต้แถบใช้ padding ของ .app-shell ที่มีอยู่แล้ว)
+    */
+    --nav-space: calc(var(--navbar-h) + var(--sp-2));
+  }
+
+  .app-topbar { gap: var(--sp-2); padding: 0 var(--sp-3); }
+  .brand-text { display: none; }
+  .brand img { height: 22px; }
+  /*
+    เมนูย้ายลงไปเป็นแถบล่างแล้ว (position: fixed) แถบหัวจึงเหลือแค่กลุ่มขวา
+    ถ้าปล่อยให้ margin-left: auto ดันไปชิดขวาทั้งก้อน ครึ่งซ้ายของแถบจะว่างเปล่า
+    กางกลุ่มให้เต็มแถบแล้วผลักโลโก้กับปุ่มไปคนละข้างแทน
+  */
+  .topbar-right { margin-left: 0; flex: 1; justify-content: space-between; }
+
+  /*
+    เมนูย้ายไปเป็นแถบล่าง — แบบ "แถบลอย" ไม่ใช่แถบชนขอบจอ
+
+    ของเดิมตรึงไว้ที่ bottom/left/right = 0 แล้วตั้ง border-radius: 0 เพราะ
+    แถบที่ชนขอบจอทั้งสามด้านจะโค้งไม่ได้อยู่ดี  ผลคือมุมบนสองมุมเป็นเหลี่ยม
+    ตัดกับแผนที่ตรง ๆ และตัวที่เลือกอยู่ใช้ขีดบนหนา 2 px ที่ปลายเป็นมุมตัด
+
+    เว้นขอบออกมาจากทั้งสามด้านแล้วแถบก็โค้งได้ครบทุกมุม ได้ผลพลอยได้คือ
+    เห็นแผนที่ลอดใต้แถบ ซึ่งทำให้รู้ว่าแถบนี้ลอยอยู่เหนือเนื้อหา ไม่ได้กินที่
+  */
+  .nav-tabs {
+    position: fixed; z-index: 2000;
+    left: calc(var(--sp-2) + env(safe-area-inset-left));
+    right: calc(var(--sp-2) + env(safe-area-inset-right));
+    /* ยกให้พ้นแถบโฮมของ iPhone ไม่งั้นปัดขึ้นปิดแอปแทนที่จะกดแท็บ */
+    bottom: calc(var(--sp-2) + env(safe-area-inset-bottom));
+    height: var(--navbar-h);
+    border-radius: var(--rad-xl);
+    border: 1px solid var(--panel-border-strong);
+    background: var(--glass-bg-solid);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 4px; gap: 2px;
+    box-shadow: var(--shadow-lg);
+  }
+  .nav-tab {
+    flex: 1; flex-direction: column; gap: 2px;
+    height: 100%; padding: 0;
+    border-radius: calc(var(--rad-xl) - 4px);
+    font-size: 0.625rem; justify-content: center;
+  }
+  /* ตัวที่เลือกเป็นชิปโค้งเต็มใบ แทนขีดบนที่ปลายเป็นเหลี่ยม */
+  .nav-tab.is-active {
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary);
+    box-shadow: none;
+  }
+  /*
+    ห้าแท็บบนจอ 360 px เหลือกว้างแท็บละ 72 px — ชื่อเต็มยาวเกิน
+    แท็บที่มีชื่อย่อจะสลับมาใช้ชื่อย่อ ส่วนที่ไม่มีก็ใช้ชื่อเต็มเหมือนเดิม
+    เพราะสั้นพออยู่แล้ว
+  */
+  .nav-tab-short { display: inline; }
+  .nav-tab-full { display: none; }
+  /* ยังไงก็ต้องกันไว้อีกชั้น เผื่อจอแคบกว่า 360 px หรือผู้ใช้ตั้งฟอนต์ใหญ่ */
+  .nav-tab > span {
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  .hud-item { padding: 0 var(--sp-3); min-width: 78px; }
+  .hud-item.is-key .hud-value { font-size: var(--fs-md); }
+  .hud-spacer { display: none; }
+
+  /*
+    แผนที่เต็มพื้นที่ทำงาน แผ่นเลื่อนลอยทับอยู่ด้านล่าง
+
+    ของเดิมกันที่ให้แถบเมนูด้วย padding-bottom ของ .workspace  ตอนนี้แถบเมนู
+    ลอยอยู่แล้ว แผนที่จึงไหลลอดใต้มันได้ — ได้พื้นที่แผนที่คืนมาเต็มความสูง
+  */
+  .workspace { flex-direction: column; }
+  .workspace-map { flex: 1 1 auto; }
+
+  /*
+    แผ่นเลื่อน — โค้งครบสี่มุม ไม่ใช่โค้งแค่สองมุมบน
+
+    ของเดิมโค้งเฉพาะมุมบน เพราะแผ่นชนขอบซ้าย-ขวา-ล่างของจอ มุมล่างจึงต้องเป็น 0
+    พอเว้นขอบซ้าย-ขวาออกมาแล้วยกให้ลอยเหนือแถบเมนู มุมทั้งสี่ก็โค้งได้หมด
+    และดูเป็นการ์ดใบเดียวกับแผงข้างบนจอคอม ไม่ใช่คนละรูปแบบกัน
+  */
+  .side-panel {
+    position: absolute;
+    left: var(--sp-2); right: var(--sp-2);
+    bottom: var(--nav-space);
+    width: auto;
+    border: 1px solid var(--panel-border-strong);
+    border-radius: var(--rad-xl);
+    box-shadow: var(--shadow-xl);
+    z-index: 900;
+    transition: height var(--t-base) ease;
+  }
+  /*
+    ความสูงของแผ่นมาจาก JS (inline style) ไม่ใช่คลาสสามระดับอีกแล้ว
+    เพราะผู้ใช้ลากปรับได้อิสระ  เหลือไว้แค่ค่าสำรองเผื่อ JS ยังไม่ได้วัดขนาด
+  */
+  .side-panel { height: 52%; }
+  .side-panel.is-peek { height: var(--sheet-peek); }
+  .side-panel.is-peek .side-panel-body,
+  .side-panel.is-peek .side-panel-foot { display: none; }
+  /* ระหว่างลากต้องไม่มี transition ไม่งั้นแผ่นจะไล่ตามนิ้วไม่ทัน เห็นเป็นหน่วง */
+  .side-panel.is-dragging { transition: none; }
+
+  .side-panel-head {
+    height: var(--sheet-peek);
+    cursor: grab; position: relative;
+    /*
+      บอกเบราว์เซอร์ว่าเราจะคุมการลากแนวตั้งเอง
+
+      ถ้าไม่ตั้ง touch-action ไว้ เบราว์เซอร์จะแย่งท่าลากขึ้น-ลงไปทำ
+      "ดึงเพื่อรีเฟรช" หรือเลื่อนหน้าแทน แล้วแผ่นจะขยับไม่ได้เลยบนมือถือ
+    */
+    touch-action: none;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .side-panel.is-dragging .side-panel-head { cursor: grabbing; }
+
+  /*
+    ขีดจับลาก
+
+    ขยายจาก 34×3 เป็น 44×5 และเพิ่มพื้นที่กดรอบ ๆ ด้วย ::after
+    ของเดิมเล็กจนดูเหมือนเส้นตกแต่ง ไม่มีใครรู้ว่าลากได้
+  */
+  .side-panel-head::before {
+    content: ''; position: absolute; top: 7px; left: 50%;
+    transform: translateX(-50%);
+    width: 44px; height: 5px; border-radius: var(--rad-pill);
+    background: var(--panel-border-strong);
+    transition: background var(--t-fast), width var(--t-fast);
+  }
+  .side-panel.is-dragging .side-panel-head::before {
+    background: var(--accent-primary);
+    width: 60px;
+  }
+
+  /*
+    เนื้อในแผ่นเลื่อนของตัวเองตามแนวตั้ง
+
+    ต้องระบุ touch-action: pan-y ไว้ ไม่งั้น touch-action: none ของหัวแผง
+    จะไม่ได้กันแค่หัวแผง — บางเบราว์เซอร์ตีความรวมไปถึงลูกด้วย แล้วเลื่อน
+    รายการในแผ่นไม่ได้เลย
+  */
+  .side-panel-body { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+
+  .panel-reopen { display: none; }
+
+  /* ปุ่มลอยบนแผนที่ต้องหนีทั้งแผ่นเลื่อนและแถบเมนูที่ลอยอยู่ใต้มัน */
+  .locate-btn-wrapper {
+    bottom: calc(var(--nav-space) + var(--sheet-peek) + var(--sp-2)); right: var(--sp-2);
+  }
+  .coord-bar {
+    bottom: calc(var(--nav-space) + var(--sheet-peek) + var(--sp-2)); left: var(--sp-2);
+  }
+  .coord-warp { display: none; }
+  /* มือถือซ่อนปุ่มเปิดแผงไว้อยู่แล้ว จึงใช้ความกว้างได้เต็มถึงขอบขวา */
+  .maptool { top: var(--sp-2); left: var(--sp-2); right: var(--sp-2); }
+  .maptool-label { display: none; }
+  /* จอแคบยังเป็นบรรทัดเดียว แต่เลื่อนซ้าย-ขวาได้ */
+  /* นิ้วต้องการเป้าใหญ่กว่าเมาส์ — และเมื่อซ่อนชื่อแล้วปุ่มก็เหลือแค่ไอคอน
+     ความกว้างจึงไม่เพิ่มขึ้นตามความสูง */
+  .maptool-btn, .maptool-toggle { min-height: 34px; padding: 0 var(--sp-2); }
+  .maptool-chip { min-height: 32px; }
+
+  /* หน้าตั้งค่า: แถบหัวข้อเป็นแนวนอนเลื่อนได้ */
+  .page-scroll { padding: 0 var(--sp-2) var(--nav-space); }
+  /*
+    หน้าตั้งค่าบนมือถือ — ยังเป็นการ์ดมุมโค้งเหมือนบนจอคอม
+
+    ของเดิมล้างทั้งรัศมีและเส้นขอบ (border-radius: 0; border: 0) เพื่อให้
+    เนื้อหาเต็มความกว้าง  แต่นั่นทำให้กล่องที่ใหญ่ที่สุดของหน้ากลายเป็น
+    สี่เหลี่ยมมุมคมทับพื้นแอปพอดี  เก็บรัศมีไว้แล้วเว้นขอบเล็กน้อยแทน
+  */
+  .settings-container { flex-direction: column; max-width: none; }
+  .settings-sidebar {
+    width: 100%; flex-direction: row;
+    border-right: 0;
+    padding: var(--sp-2); gap: var(--sp-1); overflow-x: auto;
+    -ms-overflow-style: none; scrollbar-width: none;
+  }
+  .settings-sidebar::-webkit-scrollbar { display: none; }
+  .settings-sidebar .sidebar-title { display: none; }
+  /*
+    หัวข้อกลายเป็นชิปเลื่อนได้ ไม่ใช่แท็บสี่เหลี่ยมที่ขีดเส้นใต้
+
+    ของเดิมใช้ border-bottom หนา 2 px บอกตัวที่เลือก ซึ่งเป็นเส้นปลายเหลี่ยม
+    บนกล่องที่ก็เหลี่ยมอยู่แล้ว
+  */
+  .settings-tab-btn {
+    flex: 0 0 auto; justify-content: center; text-align: center;
+    margin: 0; padding: var(--sp-2) var(--sp-3);
+    white-space: nowrap;
+    border-radius: var(--rad-pill);
+    border: 1px solid var(--panel-border);
+  }
+  .settings-tab-btn.active {
+    background: var(--accent-primary-soft);
+    border-color: var(--accent-primary);
+  }
+  .settings-content { padding: var(--sp-4) var(--sp-3) calc(var(--nav-space) + var(--sp-5)); }
+
+  .mode-grid { grid-template-columns: 1fr; }
+  .param-row { flex-wrap: wrap; }
+  .param-value { width: auto; text-align: left; }
+}
+
+/* ==========================================================================
+   11.5 แท็บเล็ตและหน้าต่างแคบ (ยังใช้โครงเดสก์ท็อป)
+   ==========================================================================
+   ช่วง 901-1180 px คือ iPad แนวนอน · iPad Pro 12.9 แนวตั้ง · หน้าต่างครึ่งจอ
+   กว้างพอจะใช้แผงข้างได้ แต่ไม่พอให้แถบหัวแสดงทุกอย่างแบบเต็ม
+
+   วัดแล้ว: เมนูหกแท็บชื่อเต็ม 610 px + แบรนด์ 125 + ปุ่มสถานะ 150 = 917 px
+   ซึ่งเกินที่ว่างของจอ 960 px  ต้องย่อสองอย่างที่ตัดได้โดยไม่เสียการใช้งาน
+   ========================================================================== */
+@media (min-width: 901px) and (max-width: 1180px) {
+  :root {
+    /* คืนความกว้างให้แผนที่ 56 px — แผงยังใส่ฟอร์มสองช่องเรียงกันได้ */
+    --panel-w: 320px;
+  }
+
+  /* ชื่อแบรนด์ตัดได้ เพราะโลโก้บอกตัวเองอยู่แล้ว และไม่ใช่ข้อมูลที่ต้องอ่าน */
+  .brand-text { display: none; }
+
+  /* แท็บที่มีชื่อย่อสลับมาใช้ชื่อย่อ (วางแผนการบิน -> วางแผน) */
+  .nav-tab-short { display: inline; }
+  .nav-tab-full { display: none; }
+  .nav-tab { padding: 0 var(--sp-2); }
+
+  /* แถบเครื่องมือแผนที่แคบลงตามพื้นที่ — ยังเลื่อนข้างได้ถ้าไม่พอ */
+  .maptool-label { font-size: var(--fs-label); }
+}
+
+/* ==========================================================================
+   11.6 จอสัมผัสที่ใช้โครงเดสก์ท็อป (ไอแพด)
+   ==========================================================================
+   เมาส์มี hover นิ้วไม่มี — สไตล์ :hover บนจอสัมผัสจะ "ค้าง" หลังแตะ
+   จนกว่าจะไปแตะที่อื่น ทำให้ดูเหมือนปุ่มถูกเลือกอยู่ทั้งที่ไม่ใช่
+   ========================================================================== */
+@media (hover: none) and (pointer: coarse) and (min-width: 901px) {
+  .nav-tab:hover,
+  .fold-head:hover,
+  .maptool-btn:hover,
+  .donaus-btn:hover { background: inherit; }
+
+  /* เป้ากดต้องใหญ่ขึ้นเมื่อใช้นิ้ว แม้จอจะกว้างพอสำหรับโครงเดสก์ท็อป */
+  .maptool-btn, .maptool-toggle { min-height: 34px; }
+  .icon-btn { width: 36px; height: 36px; }
+  .icon-btn.sm { width: 30px; height: 30px; }
+}
+
+@media (max-width: 480px) {
+  .hud-item { padding: 0 var(--sp-2); min-width: 70px; }
+  /* บังคับ 16px กัน iOS Safari ซูมเองตอนกดช่องกรอก */
+  .donaus-input, .coord-input { font-size: 16px !important; }
+  /* ความสูงแผ่นมาจากการลางของผู้ใช้แล้ว ไม่ต้องกำหนดตายตัวตามขนาดจออีก */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

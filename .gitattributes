@@ -1,0 +1,11 @@
+# ให้ git จัดการปลายบรรทัดเองสำหรับไฟล์ข้อความทั่วไป
+* text=auto
+
+# สคริปต์ที่รันบน Raspberry Pi ต้องเป็น LF เสมอ แม้จะโคลนบน Windows
+# ไม่งั้น bash จะขึ้น  $'\r': command not found
+*.sh text eol=lf
+
+# ไฟล์ไบนารี — ห้ามแตะปลายบรรทัด
+*.png binary
+*.jpg binary
+*.ico binary
